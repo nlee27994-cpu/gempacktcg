@@ -20,12 +20,7 @@ const listed = new Map()
 export const registerListing = (product) => listed.set(product.id, product)
 export const unregisterListing = (id) => listed.delete(id)
 
-// Vendor inventory from the Card Lookup: buyable by id, but shown on card pages rather than in the shop grid
-const vendorStock = new Map()
-export const registerVendorListing = (product) => vendorStock.set(product.id, product)
-export const unregisterVendorListing = (id) => vendorStock.delete(id)
-
-export const getProduct = (id) => byId.get(id) ?? listed.get(id) ?? vendorStock.get(id)
+export const getProduct = (id) => byId.get(id) ?? listed.get(id)
 
 // Everything the shop sells: the catalog plus the visitor's own listings
 export const shopProducts = () => [...allProducts, ...listed.values()]

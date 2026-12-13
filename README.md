@@ -10,6 +10,9 @@ and every price says where it came from. You get the thrill of the pull and know
 
 This is a demo. All products are mock data, nothing is stored on a server, and checkout takes no real payment.
 
+> **Card Lookup**, the separate vendor card-search website, lives in [`card-lookup/`](card-lookup/README.md). It has
+> its own build and deploys as its own Cloudflare Worker.
+
 ## Features
 
 | Page | What it does |
@@ -23,8 +26,6 @@ This is a demo. All products are mock data, nothing is stored on a server, and c
 | **Cart / Checkout** | Cart (saved in the browser), fake checkout form, order confirmation |
 | **About** (`/about`) | Mission, team, strategy, and how the odds and checklists work |
 | **Vault** (`/vault`) | Every card you've pulled from a pack. Open one to list it on auction, list it in Singles at your own price, or ship it to yourself |
-| **Card Lookup** (`/cards`) | Search every card and see which vendors have it, at what price and condition. Each card page has a 3D scan you can turn and the card's last 5 sales |
-| **Vendors** (`/vendors`) | Every vendor store and its full inventory. Vendors open a store and list cards, with front and back scans, in the **Vendor portal** (`/vendors/portal`) |
 | **Dev Console** (`/admin`) | Staff view: every transaction with a unique number and full data, live inventory, Series drops, auctions, exports and demo resets |
 
 ## Getting started
@@ -50,9 +51,8 @@ npm run cutout-covers  # remake the transparent cut-outs from downloaded photos
 
 ## Deploying to Cloudflare
 
-Cloudflare can host it for free. `wrangler.jsonc` tells Cloudflare to serve the Vite build in `dist/`, send `/api/*`
-to the Worker in `worker/index.js` (the sales API), and send any other address that isn't a file (like `/auctions` or
-`/admin`) to the app.
+The site is fully static, so Cloudflare can host it for free. `wrangler.jsonc` tells Cloudflare to serve the Vite build
+in `dist/`, and sends any address that isn't a file (like `/auctions` or `/admin`) to the app.
 
 In the Cloudflare dashboard (**Workers & Pages → Create → Import a repository**), pick this repo and use:
 
@@ -68,10 +68,7 @@ deployed, add your own domain under the Worker's **Settings → Domains & Routes
 ```
 ├─ index.html
 ├─ public/logo.webp, logo.png    # the Gempack TCG emblem (also favicon.png, apple-touch-icon.png)
-├─ worker/index.js               # Cloudflare Worker: serves /api, hands the rest to the static site
-├─ shared/sales-api.js           # recent-sales API (used by the Worker, the dev server and the browser)
 ├─ scripts/
-│  ├─ generate-vendors.mjs       # partner vendors and their inventory (src/data/vendors.json)
 │  ├─ generate-data.mjs          # builds the catalog (seeded, so it's reproducible)
 │  ├─ market-prices.mjs          # researched sealed pack prices, with sources
 │  ├─ sync-pokemon.mjs           # real Pokémon cards + prices (Pokémon TCG API)
@@ -244,44 +241,6 @@ drops) and when you pulled it. Filter by status, sort by value, rarity or date, 
 Listings and shipments are recorded in the Dev Console. The Vault lives in `src/context/VaultContext.jsx` and is
 saved in your browser.
 
-## Card Lookup and vendors
-
-The Card Lookup is a card database for buyers: search by name, set or number, then open a card to see **who has it**.
-
-- **Card page** (`/cards/:cardId`, e.g. `/cards/sv8pt5-161`): every listing for the card, cheapest first (partner vendors,
-  your own store, and Gempack's shop singles), the market price, a **3D viewer** and the **last 5 sales**.
-- **3D viewer** (`src/components/Card3DViewer.jsx`): drag to turn the card (it keeps spinning a little when you let
-  go), double-click or **Flip** for the back, **+ / −** or Ctrl + scroll to zoom, arrow keys / F / R from the keyboard.
-  It shows the vendor's own front and back scans of their copy when they uploaded them ("Vendor scan"), otherwise the
-  stock image and a plain Gempack back. Built with CSS 3D transforms, so it needs no extra library.
-- **Vendor portal** (`/vendors/portal`): open a store, pick a card from the database, set condition, price and
-  quantity, and upload a photo of the front and back (on a phone it opens the camera). Photos are cropped to card shape
-  and shrunk before saving. A live 3D preview shows what buyers will see. Listings can be edited or removed, and sold
-  copies count down as buyers check out. Like the rest of the demo, your store is saved in this browser (scans in
-  IndexedDB), so other people don't see it.
-- **Partner vendors**: five demo stores with about 180 listings, in `src/data/vendors.json`. Edit
-  `scripts/generate-vendors.mjs` and run `npm run generate-vendors` to change them.
-
-### Recent sales API
-
-```
-GET  /api/cards/:cardId/sales            -> the last 5 sales (add ?limit=1..20 for more)
-POST /api/cards/:cardId/sales            -> record a sale: { "price": 12.5, "condition": "Near Mint", "vendor": "..." }
-```
-
-The code is in `shared/sales-api.js`. On the live site the Cloudflare Worker (`worker/index.js`) serves it, and
-`npm run dev` serves it too. If no API answers (e.g. `npm run preview`), the page runs the same code in the browser.
-
-- **Every checkout records a sale** for each single bought (one per copy), so cards bought on the site show up as
-  "Sold here".
-- **Until a card has 5 real sales, the rest of the list is sample sales** made from the market price. They're clearly
-  labelled "Sample" on the page and `"sample": true` in the API.
-- **Keeping sales between deploys:** without storage, the Worker keeps sales in memory, which resets now and then. Run
-  `npx wrangler kv namespace create SALES` and add the binding it prints to `wrangler.jsonc` (there's a commented
-  example).
-- **Before real use:** anyone can POST a sale. A real store should record sales only from its own checkout on the
-  server, and would need a paid market-data source (eBay sold listings, TCGplayer) for sales made elsewhere.
-
 ## Dev Console
 
 `/admin` (linked in the footer as "Dev console (staff)") is the staff view of the store.
@@ -314,6 +273,5 @@ browser has its own history. A real store would put this behind a staff login an
 
 ## Tech
 
-React 18, Vite 5, Tailwind CSS 3, React Router 6. The only backend is the small sales API (a Cloudflare Worker); all
-other data is in local JSON files and the browser. Card art is drawn with
+React 18, Vite 5, Tailwind CSS 3, React Router 6. No backend: all data is in local JSON files. Card art is drawn with
 CSS gradients and inline SVG, so no licensed images are used.

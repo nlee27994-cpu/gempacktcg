@@ -20,8 +20,6 @@ export const TX_TYPES = {
   'seller-verified': 'Seller verified',
   'vault-listed': 'Listed in Singles',
   'vault-ship': 'Shipped from Vault',
-  'vendor-opened': 'Vendor store opened',
-  'vendor-listed': 'Vendor listing',
 }
 
 function load() {

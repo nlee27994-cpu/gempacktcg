@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { getProduct, DATA_VERSION } from '../lib/catalog'
 import { useLedger } from './LedgerContext'
-import { postSale } from '../lib/salesApi'
 
 const CartContext = createContext(null)
 // Keyed to the catalog version so saved ids never point at the wrong products
@@ -86,11 +85,6 @@ export function CartProvider({ children }) {
           total: order.total,
         },
       })
-      // Each single with a card id becomes a sale in the recent-sales API (one per copy)
-      for (const i of items) {
-        if (i.type !== 'single' || !i.apiId || !['Near Mint', 'Lightly Played', 'Moderately Played'].includes(i.condition)) continue
-        for (let n = 0; n < i.qty; n++) postSale(i.apiId, { price: i.price, condition: i.condition, channel: i.source, vendor: i.seller })
-      }
       setLastOrder(order)
       setLines([])
       return order

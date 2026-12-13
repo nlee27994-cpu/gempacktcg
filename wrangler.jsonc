@@ -1,20 +1,14 @@
 {
   // Cloudflare Workers deploy settings (used by `npx wrangler deploy`).
-  // Cloudflare serves the Vite build in ./dist. Requests to /api/* go to the Worker in
-  // worker/index.js first (the card sales API). Any other address that isn't a file
-  // (/auctions, /admin, /product/...) gets index.html so the React router can handle it.
+  // The site is fully static: Cloudflare serves the Vite build in ./dist, and any
+  // address that isn't a file (/auctions, /admin, /product/...) gets index.html so the
+  // React router can handle it.
   // "name" must match the Worker's name in the Cloudflare dashboard.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "gempacktcg",
-  "main": "worker/index.js",
   "compatibility_date": "2025-06-01",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "not_found_handling": "single-page-application"
   }
-  // To keep recorded sales between deploys, create a KV namespace
-  // (`npx wrangler kv namespace create SALES`) and add the id it prints:
-  // ,"kv_namespaces": [{ "binding": "SALES", "id": "<your namespace id>" }]
 }

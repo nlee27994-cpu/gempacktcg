@@ -13,10 +13,6 @@ import About from './pages/About'
 import AdminConsole from './pages/AdminConsole'
 import Vault from './pages/Vault'
 import NotFound from './pages/NotFound'
-import CardLookup from './pages/CardLookup'
-import CardDetail from './pages/CardDetail'
-import VendorPortal from './pages/VendorPortal'
-import { VendorDirectory, VendorStore } from './pages/Vendors'
 
 export default function App() {
   return (
@@ -35,11 +31,6 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="admin" element={<AdminConsole />} />
         <Route path="vault" element={<Vault />} />
-        <Route path="cards" element={<CardLookup />} />
-        <Route path="cards/:apiId" element={<CardDetail />} />
-        <Route path="vendors" element={<VendorDirectory />} />
-        <Route path="vendors/portal" element={<VendorPortal />} />
-        <Route path="vendors/:slug" element={<VendorStore />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

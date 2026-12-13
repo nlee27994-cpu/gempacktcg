@@ -7,7 +7,6 @@ import { LedgerProvider } from './context/LedgerContext'
 import { AuctionProvider } from './context/AuctionContext'
 import { SeriesProvider } from './context/SeriesContext'
 import { VaultProvider } from './context/VaultContext'
-import { VendorProvider } from './context/VendorContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -17,11 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <CartProvider>
           <AuctionProvider>
             <VaultProvider>
-              <VendorProvider>
-                <SeriesProvider>
-                  <App />
-                </SeriesProvider>
-              </VendorProvider>
+              <SeriesProvider>
+                <App />
+              </SeriesProvider>
             </VaultProvider>
           </AuctionProvider>
         </CartProvider>

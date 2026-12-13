@@ -8,10 +8,8 @@ const LINKS = [
   { to: '/shop', label: 'Shop' },
   { to: '/shop?type=pack', label: 'Packs' },
   { to: '/shop?type=single', label: 'Singles' },
-  { to: '/cards', label: 'Card Lookup' },
   { to: '/auctions', label: 'Auctions' },
   { to: '/vault', label: 'Vault' },
-  { to: '/vendors', label: 'Vendors' },
   { to: '/about', label: 'About' },
 ]
 
@@ -25,20 +23,19 @@ export default function Navbar() {
 
   const isActive = (to) => {
     const [path, query] = to.split('?')
-    if (!query && path !== '/shop') return location.pathname === path || location.pathname.startsWith(`${path}/`)
     if (location.pathname !== path) return false
     return query ? location.search.includes(query) : !location.search.includes('type=')
   }
 
   return (
     <header className="sticky top-0 z-40 border-b border-navy-700/80 bg-navy-950/85 backdrop-blur-lg">
-      {/* On lg+ the outer columns are equal width, so the menu sits in the true centre */}
-      <nav className="container-page flex h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <Link to="/" aria-label="Gempack TCG home" className="lg:justify-self-start">
+      {/* On md+ the outer columns are equal width, so the menu sits in the true centre */}
+      <nav className="container-page flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Link to="/" aria-label="Gempack TCG home" className="md:justify-self-start">
           <Logo />
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
             <li key={l.to}>
               <NavLink
@@ -56,7 +53,7 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2 lg:justify-self-end">
+        <div className="flex items-center gap-2 md:justify-self-end">
           <Link to="/cart" className="btn-ghost relative px-3" aria-label={`Cart, ${count} items`}>
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 8H6" strokeLinecap="round" strokeLinejoin="round" />
@@ -70,7 +67,7 @@ export default function Navbar() {
             )}
           </Link>
           <button
-            className="btn-ghost px-3 lg:hidden"
+            className="btn-ghost px-3 md:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-label="Toggle menu"
@@ -83,7 +80,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <ul className="container-page space-y-1 border-t border-navy-700 pb-4 pt-2 lg:hidden">
+        <ul className="container-page space-y-1 border-t border-navy-700 pb-4 pt-2 md:hidden">
           {LINKS.map((l) => (
             <li key={l.to}>
               <Link to={l.to} className="block rounded-lg px-3 py-2.5 text-base font-medium text-slate-200 hover:bg-navy-800">
