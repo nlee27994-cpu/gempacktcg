@@ -12,9 +12,12 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
-  }
-  // Storage for vendors, listings, scans and sales. Create it once with
-  //   npx wrangler kv namespace create DATA
-  // then replace the line above's closing brace with the binding it prints, e.g.
-  // ,"kv_namespaces": [{ "binding": "DATA", "id": "<your namespace id>" }]
+  },
+  // Storage for vendors, listings, photos and sales. There's no id on purpose: on the first deploy,
+  // Wrangler creates the namespace in your account and remembers it.
+  "kv_namespaces": [{ "binding": "DATA" }],
+  "observability": { "enabled": true }
+  // Optional settings, added in the dashboard (Worker → Settings → Variables and Secrets):
+  //   RESEND_API_KEY (secret) + MAIL_FROM   send password-reset and email-confirmation emails
+  //   ADMIN_KEY (secret)                    turns on the admin page at /admin
 }

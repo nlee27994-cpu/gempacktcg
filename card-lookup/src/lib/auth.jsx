@@ -31,6 +31,9 @@ export function AuthProvider({ children }) {
         setToken(null)
         setVendor(null)
       },
+      resetPassword: async (token, password) => start(await api('/auth/reset', { method: 'POST', body: { token, password } })),
+      changePassword: async (current, password) => setToken((await api('/me/password', { method: 'PUT', body: { current, password } })).token),
+      refresh: async () => setVendor(await api('/me')),
       updateProfile: async (changes) => setVendor({ ...vendor, ...(await api('/me', { method: 'PUT', body: changes })) }),
       closeStore: async () => {
         await api('/me', { method: 'DELETE' })

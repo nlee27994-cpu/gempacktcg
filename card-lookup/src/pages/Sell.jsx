@@ -108,14 +108,64 @@ function SignUp() {
 function SignIn() {
   const { signIn } = useAuth()
   const [f, setF] = useState({ email: '', password: '' })
+  const [forgot, setForgot] = useState(false)
   const { submit, error, busy } = useSubmit(() => signIn(f))
+  if (forgot) return <Forgot email={f.email} onBack={() => setForgot(false)} />
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Email"><input className="input" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required autoComplete="email" /></Field>
       <Field label="Password"><input className="input" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required autoComplete="current-password" /></Field>
       {error && <p className="text-sm text-rose-300">{error}</p>}
       <button className="btn-primary w-full py-2.5" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="button" className="w-full text-center text-sm text-brand-300 hover:underline" onClick={() => setForgot(true)}>Forgot your password?</button>
     </form>
+  )
+}
+
+function Forgot({ email: start, onBack }) {
+  const [email, setEmail] = useState(start)
+  const [sent, setSent] = useState(false)
+  const { submit, error, busy } = useSubmit(async () => {
+    await api('/auth/forgot', { method: 'POST', body: { email } })
+    setSent(true)
+  })
+  if (sent) {
+    return (
+      <div className="space-y-4 text-sm">
+        <p className="text-slate-300">If <span className="font-semibold text-white">{email}</span> has a store, we've sent it a link to choose a new password. It works for 1 hour.</p>
+        <button className="btn-ghost w-full" onClick={onBack}>Back to sign in</button>
+      </div>
+    )
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-sm text-slate-300">Enter your account email and we'll send you a link to choose a new password.</p>
+      <Field label="Email"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></Field>
+      {error && <p className="text-sm text-rose-300">{error}</p>}
+      <button className="btn-primary w-full py-2.5" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
+      <button type="button" className="w-full text-center text-sm text-brand-300 hover:underline" onClick={onBack}>Back to sign in</button>
+    </form>
+  )
+}
+
+// Shown until the vendor confirms their email; until then buyers can't see the store
+function VerifyBanner() {
+  const { vendor } = useAuth()
+  const [sent, setSent] = useState(false)
+  const { submit, error, busy } = useSubmit(async () => {
+    await api('/me/resend-verification', { method: 'POST' })
+    setSent(true)
+  })
+  if (vendor.verified) return null
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm text-amber-100">
+      <p className="flex-1">
+        <span className="font-semibold">Confirm your email to go public.</span> We sent a link to {vendor.loginEmail}. You can list cards now; buyers see
+        them once you've confirmed.
+      </p>
+      {sent ? <span className="text-amber-200">Sent. Check your inbox.</span> : <button className="btn-ghost" onClick={submit} disabled={busy}>Send the link again</button>}
+      {error && <p className="w-full text-rose-300">{error}</p>}
+    </div>
   )
 }
 
@@ -153,7 +203,13 @@ function Dashboard() {
         </div>
       </div>
 
-      {profileOpen && <ProfileForm onDone={() => setProfileOpen(false)} onClose={closeStore} />}
+      <VerifyBanner />
+      {profileOpen && (
+        <>
+          <ProfileForm onDone={() => setProfileOpen(false)} onClose={closeStore} />
+          <ChangePassword />
+        </>
+      )}
       {editing && (
         <ListingForm
           key={editing === 'new' ? 'new' : editing.id}
@@ -267,6 +323,30 @@ function ProfileForm({ onDone, onClose }) {
         <button type="button" className="btn ml-auto text-rose-300 hover:bg-rose-500/10" onClick={close}>Close store</button>
       </div>
     </form>
+  )
+}
+
+// Shown under Store details
+function ChangePassword() {
+  const { changePassword } = useAuth()
+  const [f, setF] = useState({ current: '', password: '' })
+  const [done, setDone] = useState(false)
+  const { submit, error, busy } = useSubmit(async () => {
+    await changePassword(f.current, f.password)
+    setF({ current: '', password: '' })
+    setDone(true)
+  })
+  return (
+    <div className="panel mt-3 p-5">
+      <h3 className="font-semibold">Change password</h3>
+      <div className="mt-2 flex flex-wrap items-end gap-3">
+        <label className="w-56"><span className="label">Current password</span><input className="input" type="password" autoComplete="current-password" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} /></label>
+        <label className="w-56"><span className="label">New password</span><input className="input" type="password" minLength={8} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
+        <button type="button" className="btn-ghost" disabled={busy || !f.current || f.password.length < 8} onClick={submit}>{busy ? 'Saving…' : 'Change password'}</button>
+      </div>
+      {done && <p className="mt-2 text-sm text-mint-400">Password changed. Other devices have been signed out.</p>}
+      {error && <p className="mt-2 text-sm text-rose-300">{error}</p>}
+    </div>
   )
 }
 

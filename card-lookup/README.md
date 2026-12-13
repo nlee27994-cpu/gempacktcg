@@ -14,6 +14,7 @@ want**. It's separate from the Gempack TCG store and deploys on its own.
     back photos of their copy. Cards without photos show the stock image and a plain back.
   - **Last 5 sales**, from the sales API below.
 - **Vendors** (`/vendors`, `/vendors/:slug`): every store, with contact details and full inventory.
+- **Admin** (`/admin`): for the site owner, to remove stores and fake sales.
 - **For vendors** (`/sell`): create a store (email + password), then list cards with condition, price, quantity,
   notes and front/back photos (on a phone it opens the camera; photos are cropped to card shape). A live 3D preview
   shows what buyers will see. **Mark sold** takes copies off a listing and adds the sale to the card's public sales
@@ -31,27 +32,31 @@ npm install
 npm run dev        # http://localhost:5173, with the API
 ```
 
-The dev server runs the real API with data kept in memory, so it resets when you restart it.
+The dev server runs the real API with data kept in memory, so it resets when you restart it. Emails (password
+reset, email confirmation) are printed in the terminal instead of being sent, and the admin page (`/admin`) opens
+with the key `dev-admin`.
 
-## Deploying to Cloudflare
+## Putting it online (Cloudflare, free)
 
-It runs as one Cloudflare Worker: the Worker answers `/api/*` and serves the built site for everything else.
+1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Import a repository** and pick this repository.
+2. Set **Root directory** to `card-lookup`, **Build command** to `npm run build`, **Deploy command** to
+   `npx wrangler deploy`, and pick the branch.
+3. Deploy. On the first deploy Wrangler **creates the storage (a KV namespace) by itself** and connects it, so
+   there's nothing else to set up. Every push to the branch redeploys.
 
-1. Create the storage once, and paste the `kv_namespaces` line it prints into `wrangler.jsonc` (there's a commented
-   example there):
-   ```bash
-   npx wrangler kv namespace create DATA
-   ```
-2. Deploy:
-   ```bash
-   npm run deploy
-   ```
+Then, under the Worker's **Settings → Variables and Secrets** (optional, but recommended):
 
-Or connect the repository in the Cloudflare dashboard (**Workers & Pages → Create → Import a repository**) with
-**root directory** `card-lookup`, **build command** `npm run build` and **deploy command** `npx wrangler deploy`.
-The Worker is named `card-lookup` (`"name"` in `wrangler.jsonc`), so it's separate from the Gempack site.
+| Name | Type | What it turns on |
+| --- | --- | --- |
+| `ADMIN_KEY` | Secret | The admin page at `/admin`, where you can remove stores and fake sales. Use a long random password. |
+| `RESEND_API_KEY` | Secret | Sending emails, through [Resend](https://resend.com) (free for 3,000 emails a month). |
+| `MAIL_FROM` | Text | Who emails come from, e.g. `Card Lookup <hello@yourdomain.com>`. The domain must be verified in Resend. |
 
-Without the KV binding the site still runs, but data lives in memory and is lost whenever Cloudflare restarts the Worker.
+**With email set up:** new stores must confirm their email before buyers can see them, and vendors can reset a
+forgotten password. **Without it:** stores are public straight away, and "Forgot your password?" tells vendors to
+contact you. You can then reset a store by removing it on the admin page.
+
+From a terminal instead: `npx wrangler login`, then `npm run deploy` (secrets: `npx wrangler secret put ADMIN_KEY`).
 
 ## API
 
@@ -62,6 +67,11 @@ Without the KV binding the site still runs, but data lives in memory and is lost
 | GET | `/api/cards/:cardId/sales?limit=5` | The card's last sales (1–20, default 5) |
 | GET | `/api/vendors`, `/api/vendors/:slug` | Vendor stores with stats, and one store with its listings |
 | GET | `/api/scans/:listingId/front` (or `back`) | A listing's photo |
+| GET | `/api/config` | Whether email and the admin page are turned on |
+| POST | `/api/auth/forgot`, `/api/auth/reset`, `/api/auth/verify` | Password reset and email confirmation (links sent by email) |
+| PUT | `/api/me/password` | Change password `{ "current": "…", "password": "…" }` |
+| POST | `/api/me/resend-verification` | Send the confirmation email again |
+| GET / DELETE | `/api/admin/overview`, `/api/admin/vendors/:slug`, `/api/admin/sales/:cardId/:saleId` | Admin, with header `x-admin-key` |
 | POST | `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout` | Vendor accounts. Returns a token for `Authorization: Bearer …` |
 | GET / PUT / DELETE | `/api/me` | The signed-in store's details (DELETE closes the store) |
 | GET / POST | `/api/me/listings` | The store's listings / add one |
@@ -76,14 +86,26 @@ the list is filled with **sample sales** made from the market price. They are la
 `"sample": true` in the API, so they're never passed off as real. Sales made elsewhere (eBay, TCGplayer) would need a
 paid market-data service; there's no free official API for sold listings.
 
-## Before real use
+## Safety and moderation
 
-- Passwords are hashed (PBKDF2) and sessions expire after 30 days, but there's no password reset, email
-  verification or limit on login attempts yet.
-- Reported sales are trusted. A vendor could report fake sales, so a real site would want moderation or verification.
+- **Passwords** are hashed (PBKDF2, 100,000 rounds). Sessions last 30 days. Changing or resetting a password signs
+  the store out everywhere else.
+- **Rate limits:** 10 wrong passwords per account (and 30 per network) in 15 minutes, 5 new stores per network per
+  hour, 3 reset emails per account per hour. A password reset ends a lockout.
+- **Email confirmation** (when email is set up): a store stays hidden from buyers, and can't report sales, until its
+  owner clicks the link in the confirmation email.
+- **Reported sales** must be between 25% and 400% of the card's market price for that condition, so typos and obvious
+  fakes are refused. A store can report at most 100 sales a day. Anything that slips through can be removed on the
+  admin page, which also lists every store with its sign-in email.
+- Vendors' website links must be http(s), so they can't run code in buyers' browsers.
+
+**Still to know:**
+
+- Sales made outside the site (eBay, TCGplayer) aren't included. There's no free official API for them; services
+  such as PriceCharting or eBay's Marketplace Insights (approval needed) charge for this data.
+- Card images are © The Pokémon Company and come from the Pokémon TCG API. A public site needs permission to use them.
 - Listings are stored as one KV record. That's fine for a few hundred vendors; past that, move them to a database
   such as Cloudflare D1.
-- Card images are © The Pokémon Company and come from the Pokémon TCG API. A public site needs permission to use them.
 
 ## Files
 
@@ -98,5 +120,5 @@ paid market-data service; there's no free official API for sold listings.
    ├─ data/seed.json       # demo vendors and listings
    ├─ lib/                 # api client, auth, card lookups, photo resizing
    ├─ components/          # Card3DViewer, RecentSales, Layout
-   └─ pages/               # Lookup, CardPage, Vendors, Sell
+   └─ pages/               # Lookup, CardPage, Vendors, Sell, Account (reset/confirm), Admin
 ```
