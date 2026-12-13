@@ -196,6 +196,12 @@ function ProductDetail({ id }) {
           </dl>
 
           {!isPack && <LiveAuctions cardId={product.id} auctions={auctions} />}
+          {product.apiId && (
+            <Link to={`/cards/${product.apiId}`} className="mt-3 flex items-center justify-between rounded-xl border border-sky-400/40 bg-sky-400/5 p-4 text-sm hover:bg-sky-400/10">
+              <span>⇄ Compare every vendor's copy, turn the scans in 3D, and see the last 5 sales</span>
+              <span className="font-semibold text-sky-300">Card Lookup →</span>
+            </Link>
+          )}
 
           {isPack && !series && (
             <div className="mt-6">

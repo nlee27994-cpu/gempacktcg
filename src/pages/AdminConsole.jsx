@@ -34,6 +34,8 @@ const TYPE_STYLES = {
   'listing-created': 'bg-sky-400/15 text-sky-200',
   'auction-claimed': 'bg-emerald-gem/10 text-emerald-200',
   'seller-verified': 'bg-sky-400/15 text-sky-300',
+  'vendor-opened': 'bg-sky-400/15 text-sky-300',
+  'vendor-listed': 'bg-sky-400/15 text-sky-200',
 }
 
 const sum = (list, fn) => list.reduce((s, x) => s + fn(x), 0)
