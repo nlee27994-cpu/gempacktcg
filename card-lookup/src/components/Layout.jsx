@@ -13,10 +13,7 @@ export function Logo() {
   )
 }
 
-const LINKS = [
-  { to: '/', label: 'Find a card', end: true },
-  { to: '/vendors', label: 'Vendors' },
-]
+const LINKS = [{ to: '/', label: 'Stores', end: true }]
 
 export default function Layout() {
   const { vendor } = useAuth()
@@ -62,7 +59,7 @@ export default function Layout() {
       <footer className="mt-16 border-t border-ink-700 py-6 text-center text-xs text-slate-500">
         <p className="page">
           Card data and images from the Pokémon TCG API. Market prices are TCGplayer market prices. Pokémon card names and images are © The Pokémon
-          Company. Card Lookup only lists cards: buyers deal with vendors directly.
+          Company. Each store lists its own cards; buyers deal with the store directly.
         </p>
       </footer>
     </div>

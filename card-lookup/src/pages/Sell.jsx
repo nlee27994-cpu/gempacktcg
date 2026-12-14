@@ -193,7 +193,7 @@ function Dashboard() {
           <h1 className="text-3xl font-bold">{vendor.name}</h1>
           <p className="text-sm text-slate-400">
             {live.length} live listing{live.length === 1 ? '' : 's'} · {live.reduce((s, l) => s + l.qty, 0)} copies ·{' '}
-            <Link to={`/vendors/${vendor.slug}`} className="text-brand-300 hover:underline">See your public page</Link>
+            <Link to={`/s/${vendor.slug}`} className="text-brand-300 hover:underline">Open your store page</Link>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -262,7 +262,7 @@ function ListingRow({ listing: l, onEdit, onRemove, onSold }) {
     <>
       <tr className={l.qty === 0 ? 'opacity-60' : ''}>
         <td className="px-4 py-2.5">
-          <Link to={`/cards/${l.cardId}?copy=${l.id}`} className="flex items-center gap-3 hover:underline">
+          <Link to={`/s/${l.vendor.slug}/cards/${l.cardId}?copy=${l.id}`} className="flex items-center gap-3 hover:underline">
             <img src={l.scans.front ?? card.image} alt="" className="h-12 w-[34px] rounded object-cover" />
             <span>
               <span className="block font-semibold">{card.name}</span>

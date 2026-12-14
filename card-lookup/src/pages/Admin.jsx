@@ -95,7 +95,7 @@ export default function Admin() {
               {data.vendors.map((v) => (
                 <tr key={v.slug}>
                   <td className="px-4 py-2.5">
-                    {v.verified ? <Link to={`/vendors/${v.slug}`} className="font-semibold hover:underline">{v.name}</Link> : <span className="font-semibold">{v.name}</span>}
+                    {v.verified ? <Link to={`/s/${v.slug}`} className="font-semibold hover:underline">{v.name}</Link> : <span className="font-semibold">{v.name}</span>}
                     <span className="block text-xs text-slate-500">{v.city}</span>
                   </td>
                   <td className="px-4 py-2.5 text-slate-300">{v.loginEmail ?? <span className="text-slate-500">none (demo)</span>}</td>
@@ -129,7 +129,7 @@ export default function Admin() {
                 return (
                   <tr key={s.id}>
                     <td className="px-4 py-2.5">
-                      <Link to={`/cards/${s.cardId}`} className="font-semibold hover:underline">{card?.name ?? s.cardId}</Link>
+                      <span className="font-semibold">{card?.name ?? s.cardId}</span>
                       <span className="block text-xs text-slate-500">{s.condition}</span>
                     </td>
                     <td className="px-4 py-2.5 text-slate-300">{s.vendor}</td>

@@ -1,21 +1,26 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import Layout from './components/Layout'
-import Lookup from './pages/Lookup'
-import CardPage from './pages/CardPage'
-import { VendorDirectory, VendorStore } from './pages/Vendors'
+import Home from './pages/Home'
+import { StoreCardPage, StorePage } from './pages/Store'
 import Sell from './pages/Sell'
-import NotFound from './pages/NotFound'
 import { ResetPassword, VerifyEmail } from './pages/Account'
 import Admin from './pages/Admin'
+import NotFound from './pages/NotFound'
+
+// Old store links (/vendors/<store>) still work
+function OldStoreLink() {
+  const { slug } = useParams()
+  return <Navigate to={`/s/${slug}`} replace />
+}
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Lookup />} />
-        <Route path="cards/:id" element={<CardPage />} />
-        <Route path="vendors" element={<VendorDirectory />} />
-        <Route path="vendors/:slug" element={<VendorStore />} />
+        <Route index element={<Home />} />
+        <Route path="s/:slug" element={<StorePage />} />
+        <Route path="s/:slug/cards/:cardId" element={<StoreCardPage />} />
+        <Route path="vendors/:slug" element={<OldStoreLink />} />
         <Route path="sell" element={<Sell />} />
         <Route path="reset" element={<ResetPassword />} />
         <Route path="verify" element={<VerifyEmail />} />

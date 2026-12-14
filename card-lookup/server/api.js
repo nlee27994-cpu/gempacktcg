@@ -319,31 +319,6 @@ const routes = [
   // ----- public -----
   ['GET', /^\/api\/config$/, async ({ env }) => json({ email: mailReady(env), admin: Boolean(env.ADMIN_KEY) })],
 
-  ['GET', /^\/api\/summary$/, async ({ store }) => {
-    // Per card: number of sellers, copies in stock and lowest price
-    const visible = new Set((await store.vendors()).filter(isPublic).map((v) => v.slug))
-    const out = {}
-    for (const l of await store.listings()) {
-      if (l.qty <= 0 || !visible.has(l.vendor)) continue
-      const e = (out[l.cardId] ??= { sellers: [], copies: 0, from: l.price })
-      if (!e.sellers.includes(l.vendor)) e.sellers.push(l.vendor)
-      e.copies += l.qty
-      e.from = Math.min(e.from, l.price)
-    }
-    for (const e of Object.values(out)) e.sellers = e.sellers.length
-    return json(out)
-  }],
-
-  ['GET', /^\/api\/cards\/([\w.-]+)\/listings$/, async ({ store, params: [cardId] }) => {
-    check(cards.has(cardId), `Unknown card ${cardId}`, 404)
-    const vendors = new Map((await store.vendors()).filter(isPublic).map((v) => [v.slug, v]))
-    const listings = (await store.listings())
-      .filter((l) => l.cardId === cardId && l.qty > 0 && vendors.has(l.vendor))
-      .map((l) => publicListing(l, vendors.get(l.vendor)))
-      .sort((a, b) => a.price - b.price)
-    return json({ card: cards.get(cardId), listings })
-  }],
-
   ['GET', /^\/api\/cards\/([\w.-]+)\/sales$/, async ({ store, params: [cardId], url }) => {
     check(cards.has(cardId), `Unknown card ${cardId}`, 404)
     const limit = Math.min(20, Math.max(1, Number(url.searchParams.get('limit')) || 5))

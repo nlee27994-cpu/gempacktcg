@@ -1,24 +1,26 @@
 # Card Lookup
 
-A website where card shops list their Pokémon singles, and buyers search one place to see **who has the card they
-want**. It's separate from the Gempack TCG store and deploys on its own.
+A website where each card shop gets **its own store page** listing only its own Pokémon singles. Buyers open a
+store's link, search that store's stock, turn each card in 3D and see what it recently sold for. It's separate from
+the Gempack TCG store and deploys on its own.
 
-- **Find a card** (`/`): search 88 cards by name, set or number. Each result shows how many vendors have it and the
-  lowest price.
-- **Card page** (`/cards/:cardId`, e.g. `/cards/sv8pt5-161`):
-  - **Who has it:** every vendor's copy, cheapest first, with condition, stock, notes and a **Contact** button. It
-    opens an email to the vendor about that exact copy, or their website if they hid their email. Buyers deal with the
-    vendor directly; the site takes no payments.
+- **Store page** (`/s/:store`, e.g. `/s/kanto-card-co`): only this store's cards in stock. Search by name, set or
+  number, filter by set and condition, sort by name, price or newest. A card appears only if the store has it.
+  **Share store** copies the link (or opens the phone's share sheet), for a website, socials or a QR code at a table.
+- **Card page** (`/s/:store/cards/:cardId`): only that store's copies of the card, with condition, price, stock and
+  notes, and an **Ask to buy** button that emails the store about that exact copy (or opens their website if they hid
+  their email). Buyers deal with the store directly; the site takes no payments. A card the store doesn't have shows
+  "Not in stock".
   - **3D viewer:** drag to turn the card (it keeps spinning a little when let go), double-click or **Flip** for the
-    back, **+ / −** or Ctrl + scroll to zoom, arrow keys / F / R on the keyboard. It shows the vendor's own front and
-    back photos of their copy. Cards without photos show the stock image and a plain back.
-  - **Last 5 sales**, from the sales API below.
-- **Vendors** (`/vendors`, `/vendors/:slug`): every store, with contact details and full inventory.
+    back, **+ / −** or Ctrl + scroll to zoom, arrow keys / F / R on the keyboard. It shows the store's own front and
+    back photos of that copy, or the stock image if they haven't photographed it.
+  - **Last 5 sales** of the card (market history, from the sales API below), and the TCGplayer market price.
+- **Home** (`/`): what the site is, a button for shops to create a store, and a list of stores.
 - **Admin** (`/admin`): for the site owner, to remove stores and fake sales.
 - **For vendors** (`/sell`): create a store (email + password), then list cards with condition, price, quantity,
   notes and front/back photos (on a phone it opens the camera; photos are cropped to card shape). A live 3D preview
   shows what buyers will see. **Mark sold** takes copies off a listing and adds the sale to the card's public sales
-  history. Vendors can edit their store details or close the store (which deletes everything).
+  history. Vendors can edit their store details, change their password, or close the store (which deletes everything).
 
 Five demo stores with about 180 listings are loaded the first time the site starts with empty storage
 (`src/data/seed.json`, made by `npm run seed`). Nobody can sign in as them.
@@ -62,10 +64,8 @@ From a terminal instead: `npx wrangler login`, then `npm run deploy` (secrets: `
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| GET | `/api/summary` | Per card: vendors, copies in stock, lowest price |
-| GET | `/api/cards/:cardId/listings` | Every listing for a card, with vendor contact details and photo URLs |
 | GET | `/api/cards/:cardId/sales?limit=5` | The card's last sales (1–20, default 5) |
-| GET | `/api/vendors`, `/api/vendors/:slug` | Vendor stores with stats, and one store with its listings |
+| GET | `/api/vendors`, `/api/vendors/:slug` | All stores with stats; one store with its details and cards in stock |
 | GET | `/api/scans/:listingId/front` (or `back`) | A listing's photo |
 | GET | `/api/config` | Whether email and the admin page are turned on |
 | POST | `/api/auth/forgot`, `/api/auth/reset`, `/api/auth/verify` | Password reset and email confirmation (links sent by email) |
@@ -120,5 +120,5 @@ paid market-data service; there's no free official API for sold listings.
    ├─ data/seed.json       # demo vendors and listings
    ├─ lib/                 # api client, auth, card lookups, photo resizing
    ├─ components/          # Card3DViewer, RecentSales, Layout
-   └─ pages/               # Lookup, CardPage, Vendors, Sell, Account (reset/confirm), Admin
+   └─ pages/               # Home, Store (store page + card page), Sell, Account (reset/confirm), Admin
 ```
