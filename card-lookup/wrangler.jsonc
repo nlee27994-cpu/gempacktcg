@@ -7,6 +7,9 @@
   "name": "card-lookup",
   "main": "worker/index.js",
   "compatibility_date": "2025-06-01",
+  // Keep the free card-lookup.<account>.workers.dev address switched on
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
